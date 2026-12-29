@@ -1,12 +1,14 @@
-// Ganti data di sini. Untuk foto asli, tambahkan img:'foto/kaos.webp'.
+// Nomor WhatsApp toko, format 62812xxxxxxx (tanpa + atau 0 di depan).
+const WA = '';
+// Foto: taruh di folder foto/ dengan nama sesuai id (1.jpg, 2.jpg, ...).
 const PRODUCTS = [
-  { id: 1, name: 'Kaos Oversize Senja', price: 149000, cat: 'top', isNew: true, icon: '👕', hue: 260 },
-  { id: 2, name: 'Kemeja Linen Pantai', price: 259000, cat: 'top', isNew: true, icon: '👔', hue: 190 },
-  { id: 3, name: 'Hoodie Kabut', price: 329000, cat: 'top', isNew: false, icon: '🧥', hue: 320 },
-  { id: 4, name: 'Celana Cargo Rimba', price: 289000, cat: 'bottom', isNew: true, icon: '👖', hue: 100 },
-  { id: 5, name: 'Dress Lembayung', price: 309000, cat: 'top', isNew: false, icon: '👗', hue: 340 },
-  { id: 6, name: 'Topi Jalanan', price: 99000, cat: 'acc', isNew: false, icon: '🧢', hue: 30 },
-  { id: 7, name: 'Parfum Hujan 50ml', price: 179000, cat: 'fragrance', isNew: true, icon: '🧴', hue: 210 },
+  { id: 1, name: 'Kaos Oversize Senja', price: 149000, cat: 'top', isNew: true, icon: '👕' },
+  { id: 2, name: 'Kemeja Linen Pantai', price: 259000, cat: 'top', isNew: true, icon: '👔' },
+  { id: 3, name: 'Hoodie Kabut', price: 329000, cat: 'top', isNew: false, icon: '🧥' },
+  { id: 4, name: 'Celana Cargo Rimba', price: 289000, cat: 'bottom', isNew: true, icon: '👖' },
+  { id: 5, name: 'Dress Lembayung', price: 309000, cat: 'top', isNew: false, icon: '👗' },
+  { id: 6, name: 'Topi Jalanan', price: 99000, cat: 'acc', isNew: false, icon: '🧢' },
+  { id: 7, name: 'Parfum Hujan 50ml', price: 179000, cat: 'fragrance', isNew: true, icon: '🧴' },
 ];
 
 const $ = s => document.querySelector(s);
@@ -25,9 +27,8 @@ function updateCart() {
   $('#count').textContent = cart.reduce((n, i) => n + i.qty, 0);
 }
 
-const thumb = p => p.img
-  ? `<img class="thumb" style="width:100%;object-fit:cover" src="${p.img}" alt="${p.name}" loading="lazy">`
-  : `<div class="thumb" style="--h:${p.hue}" aria-hidden="true">${p.icon}</div>`;
+const thumb = p => `<div class="thumb"><span aria-hidden="true">${p.icon}</span><img src="foto/${p.id}.jpg" alt="${p.name}" loading="lazy" onerror="this.remove()"></div>`;
+const waLink = text => `https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
 
 const cards = list => list.length
   ? `<div class="grid">${list.map(p => `<button class="card product" data-id="${p.id}">${thumb(p)}<h3>${p.name}</h3><p class="price">${rupiah(p.price)}</p></button>`).join('')}</div>`
@@ -44,9 +45,9 @@ const VIEWS = {
   about: () => page('About', '<div class="card">LOKA adalah brand baju lokal. Ganti teks ini dengan cerita tokomu.</div>'),
   cart: () => page('Keranjang', !cart.length ? '<p>Keranjang masih kosong.</p>' :
     cart.map((i, n) => `<div class="card row"><span>${find(i.id).icon} ${find(i.id).name}${i.size ? ` (${esc(i.size)})` : ''}<br><span class="price">${rupiah(find(i.id).price)}</span></span><span><button class="btn ghost" data-qty="-1" data-i="${n}" aria-label="Kurangi">−</button> ${Number(i.qty)} <button class="btn ghost" data-qty="1" data-i="${n}" aria-label="Tambah">+</button></span></div>`).join('') +
-    `<h3>Total: ${rupiah(total(cart))}</h3><form id="checkout" class="card"><input name="nama" placeholder="Nama" aria-label="Nama" required><input name="hp" type="tel" pattern="[0-9+ \\-]{9,16}" placeholder="No. HP" aria-label="No. HP" required><textarea name="alamat" placeholder="Alamat lengkap" aria-label="Alamat lengkap" required></textarea><button class="btn">Buat Pesanan</button></form>`),
+    `<h3>Total: ${rupiah(total(cart))}</h3><form id="checkout" class="card"><input name="nama" placeholder="Nama" aria-label="Nama" required><input name="hp" type="tel" pattern="[0-9+ \\-]{9,16}" placeholder="No. HP" aria-label="No. HP" required><textarea name="alamat" placeholder="Alamat lengkap" aria-label="Alamat lengkap" required></textarea><button class="btn">Pesan via WhatsApp</button></form>`),
   orders: () => page('Pesanan', !orders.length ? '<p>Belum ada pesanan.</p>' :
-    orders.map(o => `<div class="card row"><span><b>#${esc(o.id)}</b> · ${esc(o.date)}<br>${esc(o.items)}<br>${esc(o.nama)}, ${esc(o.alamat)}</span><span class="price">${rupiah(o.total)}</span></div>`).join('')),
+    orders.map(o => `<div class="card row"><span><b>#${esc(o.id)}</b> · ${esc(o.date)}<br>${esc(o.items)}<br>${esc(o.nama)}, ${esc(o.alamat)}</span><span class="price">${rupiah(o.total)}</span>${WA && o.pesan ? `<a class="btn ghost" href="${esc(waLink(o.pesan))}" target="_blank" rel="noopener">Kirim ulang</a>` : ''}</div>`).join('')),
 };
 
 function render() {
@@ -92,13 +93,17 @@ document.addEventListener('input', e => {
   $('#results').innerHTML = cards(PRODUCTS.filter(p => p.name.toLowerCase().includes(q)));
 });
 
-// shortcut: pesanan hanya tersimpan di browser pembeli; pakai backend + payment gateway sebelum jualan sungguhan.
+// shortcut: pesanan dikirim manual lewat WhatsApp; pakai backend + payment gateway kalau order sudah ramai.
 document.addEventListener('submit', e => {
   if (e.target.id !== 'checkout') return;
   e.preventDefault();
+  if (!WA) return alert('Toko belum bisa menerima pesanan: nomor WhatsApp belum diisi.');
   const data = Object.fromEntries(new FormData(e.target));
-  orders.unshift({ ...data, id: Date.now().toString(36).toUpperCase(), date: new Date().toLocaleDateString('id-ID'),
-    items: cart.map(i => `${find(i.id).name}${i.size ? ' ' + i.size : ''} x${i.qty}`).join(', '), total: total(cart) });
+  const id = Date.now().toString(36).toUpperCase();
+  const items = cart.map(i => `${find(i.id).name}${i.size ? ' ' + i.size : ''} x${i.qty}`).join(', ');
+  const pesan = `Halo, saya mau pesan (#${id}):\n${items}\nTotal: ${rupiah(total(cart))}\n\nNama: ${data.nama}\nHP: ${data.hp}\nAlamat: ${data.alamat}`;
+  window.open(waLink(pesan), '_blank', 'noopener');
+  orders.unshift({ ...data, id, items, pesan, date: new Date().toLocaleDateString('id-ID'), total: total(cart) });
   save('orders', orders);
   cart = [];
   updateCart();
