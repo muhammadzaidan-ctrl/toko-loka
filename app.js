@@ -1,5 +1,5 @@
 // Nomor WhatsApp toko, format 62812xxxxxxx (tanpa + atau 0 di depan).
-const WA = '';
+const WA = '081234487931';
 // Foto: taruh di folder foto/ dengan nama sesuai id (1.jpg, 2.jpg, ...).
 const PRODUCTS = [
   { id: 1, name: 'Kaos Oversize Senja', price: 149000, cat: 'top', isNew: true, icon: '👕' },
